@@ -24,7 +24,8 @@ class App(tk.Tk):
 
         self.title("My Pocket Calculator – Market Price Comparison")
         self.geometry("1060x680")
-        self.resizable(False, False)
+        self.resizable(True, True)
+        self.state("zoomed")
         self.configure(bg=BG)
 
         self._products = database.get_products()   # (id, name, pa, pb, pc, unit)

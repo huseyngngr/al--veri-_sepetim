@@ -121,6 +121,10 @@ def _drop_all():
 
 
 def init_db():
+    """
+    Uygulama ilk açıldığında veya yapısal bir değişiklik gerektiğinde
+    veritabanını, tabloları ve örnek ürün/fiyat verilerini oluşturur.
+    """
     if _needs_rebuild():
         _drop_all()
 
@@ -174,7 +178,11 @@ def init_db():
 
 
 def get_products() -> list[tuple]:
-    """Returns (id, name, price_A, price_B, price_C, unit)"""
+    """
+    Veritabanındaki tüm ürünleri ve bu ürünlerin 3 farklı marketteki
+    fiyatlarını birleştirerek arayüzdeki tabloya sunmak üzere liste olarak döndürür.
+    Returns: (id, name, price_A, price_B, price_C, unit)
+    """
     with get_connection() as conn:
         return conn.execute("""
             SELECT p.id, p.name,
@@ -191,7 +199,12 @@ def get_products() -> list[tuple]:
 
 
 def get_market_totals(cart: list[tuple]) -> dict[str, float]:
-    """cart: [(product_id, qty), ...] → {market_name: total}"""
+    """
+    Kullanıcının sepetindeki ürünleri (ID ve miktar) alarak, bu sepetin
+    her bir markette toplam ne kadar tutacağını hesaplar.
+    Girdi: [(product_id, qty), ...]
+    Çıktı: {market_name: total_price}
+    """
     totals = {name: 0.0 for name in MARKET_NAMES}
     if not cart:
         return totals
@@ -210,6 +223,10 @@ def get_market_totals(cart: list[tuple]) -> dict[str, float]:
 
 
 def save_history(items_summary: str, totals: dict, chosen_market: str = "") -> int:
+    """
+    Hesaplama yapıldığında sepetin özetini, market toplamlarını ve 
+    en ucuz (seçilen) market bilgisini 'history' (geçmiş) tablosuna kaydeder.
+    """
     with get_connection() as conn:
         cursor = conn.execute(
             "INSERT INTO history (items, total_a, total_b, total_c, chosen_market) VALUES (?,?,?,?,?)",
@@ -226,6 +243,11 @@ def save_history(items_summary: str, totals: dict, chosen_market: str = "") -> i
 
 
 def get_history(limit: int = 10) -> list[tuple]:
+    """
+    Arayüzdeki 'Recent Calculations' (Geçmiş) bölümünde gösterilmek üzere
+    geçmiş hesaplamaları veritabanından en yeniden en eskiye doğru çeker.
+    Varsayılan olarak son 10 kaydı getirir.
+    """
     with get_connection() as conn:
         return conn.execute(
             """SELECT id, items, total_a, total_b, total_c, chosen_market, created_at

@@ -64,6 +64,18 @@ alis-veris_sepetim/
 
 ---
 
+## ⚙️ Internal Database API
+
+Projenin dışarıdan veri çeken bir web API'si bulunmamaktadır, ancak yerel veritabanı ile haberleşmek için `database.py` dosyasında aşağıdaki dahili veri erişim API (fonksiyon) yapısı kullanılmaktadır:
+
+- **`init_db()`** *(Satır 123)*: Uygulama ilk açıldığında veritabanını, tabloları ve örnek verileri oluşturur.
+- **`get_products()`** *(Satır 180)*: Tüm ürünleri ve 3 marketteki fiyatlarını arayüzdeki tablo için liste olarak döndürür.
+- **`get_market_totals(cart)`** *(Satır 201)*: Kullanıcının sepetindeki ürünlerin her bir markette toplam ne kadar tutacağını hesaplar.
+- **`save_history(items_summary, totals, chosen_market)`** *(Satır 225)*: Hesaplama yapıldığında sepet özetini ve tutarları geçmiş (history) tablosuna kaydeder.
+- **`get_history(limit)`** *(Satır 245)*: Arayüzdeki geçmiş bölümünde göstermek üzere son hesaplamaları veritabanından çeker.
+
+---
+
 ## 🚀 Getting Started
 
 ### Prerequisites
